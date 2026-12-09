@@ -1,13 +1,15 @@
 const patient1 = {
     patientId: "P001",
     firstName: "Isla",
-    lastName: "Duncan"
+    lastName: "Duncan",
+    height: 165
 };
 
 const patient2 = {
     patientId: "P002",
     firstName: "Erin",
-    lastName: "Jones"
+    lastName: "Jones",
+    height: 172
 };
 
 const patients = [patient1, patient2];
@@ -17,6 +19,7 @@ console.log(patients.length);
 
 const firstNameInput = document.getElementById("firstName");
 const lastNameInput = document.getElementById("lastName");
+const heightInput = document.getElementById("height");
 const addPatientButton = document.getElementById("addPatientButton");
 const displayPatientsButton = document.getElementById("displayPatientsButton");
 const patientList = document.getElementById("patientList");
@@ -32,7 +35,7 @@ function displayPatients() {
         const patient = patients[i];
         const paragraph = document.createElement("p");
 
-        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}`;
+        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, height: ${patient.height} cm`;
         patientList.appendChild(paragraph);
     }
 }
@@ -60,6 +63,8 @@ function hasValidNameCharacters(name) {
 function addPatient() {
     const firstName = firstNameInput.value.trim();
     const lastName = lastNameInput.value.trim();
+    const heightText = heightInput.value.trim();
+    const height = Number(heightText);
 
     if (firstName === "") {
         alert("Please enter a first name.");
@@ -94,10 +99,18 @@ function addPatient() {
         return;
     }
 
+    const validHeight = heightText !== "" && height >= 30 && height <= 200;
+
+    if (!validHeight) {
+        alert("Enter a height between 30 and 200 cm.");
+        return;
+    }
+
     const newPatient = {
         patientId: `P${nextPatientNumber}`,
         firstName: firstName,
-        lastName: lastName
+        lastName: lastName,
+        height: height
     };
 
     patients.push(newPatient);
