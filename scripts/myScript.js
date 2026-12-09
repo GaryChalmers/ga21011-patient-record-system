@@ -11,9 +11,13 @@ const patient2 = {
 };
 
 const patients = [patient1, patient2];
+let nextPatientNumber = 101;
 
 console.log(patients.length);
 
+const firstNameInput = document.getElementById("firstName");
+const lastNameInput = document.getElementById("lastName");
+const addPatientButton = document.getElementById("addPatientButton");
 const displayPatientsButton = document.getElementById("displayPatientsButton");
 const patientList = document.getElementById("patientList");
 
@@ -33,4 +37,35 @@ function displayPatients() {
     }
 }
 
-displayPatientsButton.addEventListener("click", displayPatients);
+function addPatient() {
+    const firstName = firstNameInput.value.trim();
+    const lastName = lastNameInput.value.trim();
+
+    if (firstName === "") {
+        alert("Please enter a first name.");
+        return;
+    }
+
+    if (lastName === "") {
+        alert("Please enter a last name.");
+        return;
+    }
+
+    const newPatient = {
+        patientId: `P${nextPatientNumber}`,
+        firstName: firstName,
+        lastName: lastName
+    };
+
+    patients.push(newPatient);
+    nextPatientNumber++;
+    displayPatients();
+}
+
+addPatientButton.addEventListener("click", function() {
+    addPatient();
+});
+
+displayPatientsButton.addEventListener("click", function() {
+    displayPatients();
+});
