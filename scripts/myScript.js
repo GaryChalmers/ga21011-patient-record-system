@@ -51,6 +51,19 @@ function addPatient() {
         return;
     }
 
+    const validFirstNameLength = firstName.length >= 2 && firstName.length <= 20;
+    const validLastNameLength = lastName.length >= 2 && lastName.length <= 30;
+
+    if (!validFirstNameLength) {
+        alert("First name must be between 2 and 20 characters.");
+        return;
+    }
+
+    if (!validLastNameLength) {
+        alert("Last name must be between 2 and 30 characters.");
+        return;
+    }
+
     const newPatient = {
         patientId: `P${nextPatientNumber}`,
         firstName: firstName,
