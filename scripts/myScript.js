@@ -13,8 +13,24 @@ const patient2 = {
 const patients = [patient1, patient2];
 
 console.log(patients.length);
-console.log(patients[0].patientId);
-console.log(patients[1].firstName);
 
-const patientName = document.getElementById("patientName");
-patientName.textContent = `${patients[1].firstName} ${patients[1].lastName}`;
+const displayPatientsButton = document.getElementById("displayPatientsButton");
+const patientList = document.getElementById("patientList");
+
+function displayPatients() {
+    patientList.textContent = "";
+
+    if (patients.length === 0) {
+        patientList.textContent = "No patient records yet.";
+    }
+
+    for (let i = 0; i < patients.length; i++) {
+        const patient = patients[i];
+        const paragraph = document.createElement("p");
+
+        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}`;
+        patientList.appendChild(paragraph);
+    }
+}
+
+displayPatientsButton.addEventListener("click", displayPatients);
