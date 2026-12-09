@@ -2,14 +2,16 @@ const patient1 = {
     patientId: "P001",
     firstName: "Isla",
     lastName: "Duncan",
-    height: 165
+    height: 165,
+    weight: 65
 };
 
 const patient2 = {
     patientId: "P002",
     firstName: "Erin",
     lastName: "Jones",
-    height: 172
+    height: 172,
+    weight: 70
 };
 
 const patients = [patient1, patient2];
@@ -20,6 +22,7 @@ console.log(patients.length);
 const firstNameInput = document.getElementById("firstName");
 const lastNameInput = document.getElementById("lastName");
 const heightInput = document.getElementById("height");
+const weightInput = document.getElementById("weight");
 const addPatientButton = document.getElementById("addPatientButton");
 const displayPatientsButton = document.getElementById("displayPatientsButton");
 const patientList = document.getElementById("patientList");
@@ -35,7 +38,7 @@ function displayPatients() {
         const patient = patients[i];
         const paragraph = document.createElement("p");
 
-        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, height: ${patient.height} cm`;
+        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, height: ${patient.height} cm, weight: ${patient.weight} kg`;
         patientList.appendChild(paragraph);
     }
 }
@@ -65,6 +68,8 @@ function addPatient() {
     const lastName = lastNameInput.value.trim();
     const heightText = heightInput.value.trim();
     const height = Number(heightText);
+    const weightText = weightInput.value.trim();
+    const weight = Number(weightText);
 
     if (firstName === "") {
         alert("Please enter a first name.");
@@ -106,11 +111,19 @@ function addPatient() {
         return;
     }
 
+    const validWeight = weightText !== "" && weight >= 1 && weight <= 200;
+
+    if (!validWeight) {
+        alert("Enter a weight between 1 and 200 kg.");
+        return;
+    }
+
     const newPatient = {
         patientId: `P${nextPatientNumber}`,
         firstName: firstName,
         lastName: lastName,
-        height: height
+        height: height,
+        weight: weight
     };
 
     patients.push(newPatient);
