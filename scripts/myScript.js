@@ -37,6 +37,26 @@ function displayPatients() {
     }
 }
 
+function hasValidNameCharacters(name) {
+    let hasLetter = false;
+
+    for (let i = 0; i < name.length; i++) {
+        const character = name[i];
+        const isUppercase = character >= "A" && character <= "Z";
+        const isLowercase = character >= "a" && character <= "z";
+        const isSeparator = character === " " || character === "-" ||
+            character === "'" || character === "’";
+
+        if (isUppercase || isLowercase) {
+            hasLetter = true;
+        } else if (!isSeparator) {
+            return false;
+        }
+    }
+
+    return hasLetter;
+}
+
 function addPatient() {
     const firstName = firstNameInput.value.trim();
     const lastName = lastNameInput.value.trim();
@@ -61,6 +81,16 @@ function addPatient() {
 
     if (!validLastNameLength) {
         alert("Last name must be between 2 and 30 characters.");
+        return;
+    }
+
+    if (!hasValidNameCharacters(firstName)) {
+        alert("Check the first name. Use A-Z letters, spaces, hyphens or apostrophes.");
+        return;
+    }
+
+    if (!hasValidNameCharacters(lastName)) {
+        alert("Check the last name. Use A-Z letters, spaces, hyphens or apostrophes.");
         return;
     }
 
