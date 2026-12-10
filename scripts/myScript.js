@@ -26,6 +26,7 @@ const patient2 = {
 
 let patients = [patient1, patient2];
 let nextPatientNumber = 101;
+let editingPatientId = "";
 
 const firstNameInput = document.getElementById("firstName");
 const lastNameInput = document.getElementById("lastName");
@@ -41,6 +42,9 @@ const displayPatientsButton = document.getElementById("displayPatientsButton");
 const searchInput = document.getElementById("searchInput");
 const searchPatientButton = document.getElementById("searchPatientButton");
 const patientList = document.getElementById("patientList");
+const cancelEditButton = document.getElementById("cancelEditButton");
+const formHeading = document.getElementById("formHeading");
+const patientMessage = document.getElementById("patientMessage");
 
 function savePatients() {
     localStorage.setItem(
@@ -124,6 +128,15 @@ function displayPatients(collection) {
 
         paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, sex: ${patient.sex}, mobile: ${patient.mobile}, email: ${patient.email}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}, health information: ${healthInformation}`;
 
+        const editButton = document.createElement("button");
+
+        editButton.textContent = "Edit patient";
+
+        editButton.addEventListener("click", function() {
+            editPatient(patient.patientId);
+        });
+
+        paragraph.appendChild(editButton);
         patientList.appendChild(paragraph);
     }
 }
@@ -154,6 +167,51 @@ function searchPatients() {
     }
 
     displayPatients(matchingPatients);
+}
+
+function editPatient(patientId) {
+    for (let i = 0; i < patients.length; i++) {
+        const patient = patients[i];
+
+        if (patient.patientId === patientId) {
+            editingPatientId = patient.patientId;
+
+            firstNameInput.value = patient.firstName;
+            lastNameInput.value = patient.lastName;
+            dateOfBirthInput.value = patient.dateOfBirth;
+            sexInput.value = patient.sex;
+            mobileInput.value = patient.mobile;
+            emailInput.value = patient.email;
+            heightInput.value = patient.height;
+            weightInput.value = patient.weight;
+            healthInformationInput.value = patient.healthInformation;
+
+            formHeading.textContent = `Editing patient ${editingPatientId}`;
+            addPatientButton.textContent = "Save changes";
+            cancelEditButton.disabled = false;
+            patientMessage.textContent = "";
+
+            return;
+        }
+    }
+}
+
+function resetPatientForm() {
+    editingPatientId = "";
+
+    firstNameInput.value = "";
+    lastNameInput.value = "";
+    dateOfBirthInput.value = "";
+    sexInput.value = "";
+    mobileInput.value = "";
+    emailInput.value = "";
+    heightInput.value = "";
+    weightInput.value = "";
+    healthInformationInput.value = "";
+
+    formHeading.textContent = "Add patient";
+    addPatientButton.textContent = "Add patient";
+    cancelEditButton.disabled = true;
 }
 
 function hasValidNameCharacters(name) {
@@ -266,7 +324,7 @@ function isValidEmail(email) {
     return true;
 }
 
-function addPatient() {
+function savePatient() {
     const firstName = firstNameInput.value.trim();
     const lastName = lastNameInput.value.trim();
     const dateOfBirth = dateOfBirthInput.value;
@@ -354,8 +412,14 @@ function addPatient() {
         return;
     }
 
-    const newPatient = {
-        patientId: `P${nextPatientNumber}`,
+    let patientId = `P${nextPatientNumber}`;
+
+    if (editingPatientId !== "") {
+        patientId = editingPatientId;
+    }
+
+    const patientRecord = {
+        patientId: patientId,
         firstName: firstName,
         lastName: lastName,
         dateOfBirth: dateOfBirth,
@@ -367,15 +431,37 @@ function addPatient() {
         healthInformation: healthInformation
     };
 
-    patients.push(newPatient);
-    nextPatientNumber++;
+    if (editingPatientId === "") {
+        patients.push(patientRecord);
+        nextPatientNumber++;
+
+        patientMessage.textContent = `Patient ${patientId} successfully added.`;
+    } else {
+        let patientFound = false;
+
+        for (let i = 0; i < patients.length; i++) {
+            if (patients[i].patientId === editingPatientId) {
+                patients[i] = patientRecord;
+                patientFound = true;
+                break;
+            }
+        }
+
+        if (!patientFound) {
+            patientMessage.textContent = "Patient record not found.";
+            return;
+        }
+
+        patientMessage.textContent = `Patient ${patientId} successfully updated.`;
+    }
 
     savePatients();
+    resetPatientForm();
     displayPatients(patients);
 }
 
 addPatientButton.addEventListener("click", function() {
-    addPatient();
+    savePatient();
 });
 
 displayPatientsButton.addEventListener("click", function() {
@@ -384,6 +470,11 @@ displayPatientsButton.addEventListener("click", function() {
 
 searchPatientButton.addEventListener("click", function() {
     searchPatients();
+});
+
+cancelEditButton.addEventListener("click", function() {
+    resetPatientForm();
+    patientMessage.textContent = "Editing cancelled. No changes saved.";
 });
 
 loadPatients();
