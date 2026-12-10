@@ -4,6 +4,7 @@ const patient1 = {
     lastName: "Duncan",
     dateOfBirth: "1995-05-12",
     sex: "Female",
+    mobile: "07700900001",
     height: 165,
     weight: 65
 };
@@ -14,6 +15,7 @@ const patient2 = {
     lastName: "Jones",
     dateOfBirth: "2000-08-20",
     sex: "Female",
+    mobile: "07700900002",
     height: 172,
     weight: 70
 };
@@ -27,6 +29,7 @@ const firstNameInput = document.getElementById("firstName");
 const lastNameInput = document.getElementById("lastName");
 const dateOfBirthInput = document.getElementById("dateOfBirth");
 const sexInput = document.getElementById("sex");
+const mobileInput = document.getElementById("mobile");
 const heightInput = document.getElementById("height");
 const weightInput = document.getElementById("weight");
 const addPatientButton = document.getElementById("addPatientButton");
@@ -82,7 +85,7 @@ function displayPatients() {
         const bmi = calculateBMI(patient.height, patient.weight);
         const bmiCategory = getBMICategory(bmi);
 
-        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, sex: ${patient.sex}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
+        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, sex: ${patient.sex}, mobile: ${patient.mobile}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
 
         patientList.appendChild(paragraph);
     }
@@ -108,11 +111,32 @@ function hasValidNameCharacters(name) {
     return hasLetter;
 }
 
+function isValidMobile(mobile) {
+    if (mobile.length !== 11) {
+        return false;
+    }
+
+    if (mobile[0] !== "0" || mobile[1] !== "7") {
+        return false;
+    }
+
+    for (let i = 0; i < mobile.length; i++) {
+        const character = mobile[i];
+
+        if (character < "0" || character > "9") {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 function addPatient() {
     const firstName = firstNameInput.value.trim();
     const lastName = lastNameInput.value.trim();
     const dateOfBirth = dateOfBirthInput.value;
     const sex = sexInput.value;
+    const mobile = mobileInput.value.trim();
     const heightText = heightInput.value.trim();
     const height = Number(heightText);
     const weightText = weightInput.value.trim();
@@ -169,6 +193,11 @@ function addPatient() {
         return;
     }
 
+    if (!isValidMobile(mobile)) {
+        alert("Mobile number must contain 11 digits and begin with 07.");
+        return;
+    }
+
     const validHeight = heightText !== "" && height >= 30 && height <= 200;
 
     if (!validHeight) {
@@ -189,6 +218,7 @@ function addPatient() {
         lastName: lastName,
         dateOfBirth: dateOfBirth,
         sex: sex,
+        mobile: mobile,
         height: height,
         weight: weight
     };
