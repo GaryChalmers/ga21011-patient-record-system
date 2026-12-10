@@ -3,6 +3,7 @@ const patient1 = {
     firstName: "Isla",
     lastName: "Duncan",
     dateOfBirth: "1995-05-12",
+    sex: "Female",
     height: 165,
     weight: 65
 };
@@ -12,6 +13,7 @@ const patient2 = {
     firstName: "Erin",
     lastName: "Jones",
     dateOfBirth: "2000-08-20",
+    sex: "Female",
     height: 172,
     weight: 70
 };
@@ -24,6 +26,7 @@ console.log(patients.length);
 const firstNameInput = document.getElementById("firstName");
 const lastNameInput = document.getElementById("lastName");
 const dateOfBirthInput = document.getElementById("dateOfBirth");
+const sexInput = document.getElementById("sex");
 const heightInput = document.getElementById("height");
 const weightInput = document.getElementById("weight");
 const addPatientButton = document.getElementById("addPatientButton");
@@ -79,7 +82,7 @@ function displayPatients() {
         const bmi = calculateBMI(patient.height, patient.weight);
         const bmiCategory = getBMICategory(bmi);
 
-        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
+        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, sex: ${patient.sex}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
 
         patientList.appendChild(paragraph);
     }
@@ -109,6 +112,7 @@ function addPatient() {
     const firstName = firstNameInput.value.trim();
     const lastName = lastNameInput.value.trim();
     const dateOfBirth = dateOfBirthInput.value;
+    const sex = sexInput.value;
     const heightText = heightInput.value.trim();
     const height = Number(heightText);
     const weightText = weightInput.value.trim();
@@ -160,6 +164,11 @@ function addPatient() {
         return;
     }
 
+    if (sex !== "Male" && sex !== "Female") {
+        alert("Please select Male or Female.");
+        return;
+    }
+
     const validHeight = heightText !== "" && height >= 30 && height <= 200;
 
     if (!validHeight) {
@@ -179,6 +188,7 @@ function addPatient() {
         firstName: firstName,
         lastName: lastName,
         dateOfBirth: dateOfBirth,
+        sex: sex,
         height: height,
         weight: weight
     };
