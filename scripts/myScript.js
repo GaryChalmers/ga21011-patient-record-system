@@ -24,10 +24,8 @@ const patient2 = {
     healthInformation: ""
 };
 
-const patients = [patient1, patient2];
+let patients = [patient1, patient2];
 let nextPatientNumber = 101;
-
-console.log(patients.length);
 
 const firstNameInput = document.getElementById("firstName");
 const lastNameInput = document.getElementById("lastName");
@@ -41,6 +39,31 @@ const healthInformationInput = document.getElementById("healthInformation");
 const addPatientButton = document.getElementById("addPatientButton");
 const displayPatientsButton = document.getElementById("displayPatientsButton");
 const patientList = document.getElementById("patientList");
+
+function savePatients() {
+    localStorage.setItem(
+        "patientRecords",
+        JSON.stringify(patients)
+    );
+
+    localStorage.setItem(
+        "nextPatientNumber",
+        JSON.stringify(nextPatientNumber)
+    );
+}
+
+function loadPatients() {
+    const storedPatients = localStorage.getItem("patientRecords");
+    const storedPatientNumber = localStorage.getItem("nextPatientNumber");
+
+    if (storedPatients !== null) {
+        patients = JSON.parse(storedPatients);
+    }
+
+    if (storedPatientNumber !== null) {
+        nextPatientNumber = JSON.parse(storedPatientNumber);
+    }
+}
 
 function calculateAge(dateOfBirth) {
     const today = new Date();
@@ -316,6 +339,8 @@ function addPatient() {
 
     patients.push(newPatient);
     nextPatientNumber++;
+
+    savePatients();
     displayPatients();
 }
 
@@ -326,3 +351,7 @@ addPatientButton.addEventListener("click", function() {
 displayPatientsButton.addEventListener("click", function() {
     displayPatients();
 });
+
+loadPatients();
+
+console.log(patients.length);
