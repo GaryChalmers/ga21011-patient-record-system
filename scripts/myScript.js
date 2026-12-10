@@ -7,7 +7,8 @@ const patient1 = {
     mobile: "07700900001",
     email: "isla.duncan@example.com",
     height: 165,
-    weight: 65
+    weight: 65,
+    healthInformation: "Asthma"
 };
 
 const patient2 = {
@@ -19,7 +20,8 @@ const patient2 = {
     mobile: "07700900002",
     email: "erin.jones@example.com",
     height: 172,
-    weight: 70
+    weight: 70,
+    healthInformation: ""
 };
 
 const patients = [patient1, patient2];
@@ -35,6 +37,7 @@ const mobileInput = document.getElementById("mobile");
 const emailInput = document.getElementById("email");
 const heightInput = document.getElementById("height");
 const weightInput = document.getElementById("weight");
+const healthInformationInput = document.getElementById("healthInformation");
 const addPatientButton = document.getElementById("addPatientButton");
 const displayPatientsButton = document.getElementById("displayPatientsButton");
 const patientList = document.getElementById("patientList");
@@ -88,7 +91,13 @@ function displayPatients() {
         const bmi = calculateBMI(patient.height, patient.weight);
         const bmiCategory = getBMICategory(bmi);
 
-        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, sex: ${patient.sex}, mobile: ${patient.mobile}, email: ${patient.email}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
+        let healthInformation = patient.healthInformation;
+
+        if (healthInformation === "") {
+            healthInformation = "Not provided";
+        }
+
+        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, sex: ${patient.sex}, mobile: ${patient.mobile}, email: ${patient.email}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}, health information: ${healthInformation}`;
 
         patientList.appendChild(paragraph);
     }
@@ -215,6 +224,7 @@ function addPatient() {
     const height = Number(heightText);
     const weightText = weightInput.value.trim();
     const weight = Number(weightText);
+    const healthInformation = healthInformationInput.value.trim();
 
     if (firstName === "") {
         alert("Please enter a first name.");
@@ -300,7 +310,8 @@ function addPatient() {
         mobile: mobile,
         email: email,
         height: height,
-        weight: weight
+        weight: weight,
+        healthInformation: healthInformation
     };
 
     patients.push(newPatient);
