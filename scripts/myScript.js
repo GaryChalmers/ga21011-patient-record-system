@@ -38,6 +38,8 @@ const weightInput = document.getElementById("weight");
 const healthInformationInput = document.getElementById("healthInformation");
 const addPatientButton = document.getElementById("addPatientButton");
 const displayPatientsButton = document.getElementById("displayPatientsButton");
+const searchInput = document.getElementById("searchInput");
+const searchPatientButton = document.getElementById("searchPatientButton");
 const patientList = document.getElementById("patientList");
 
 function savePatients() {
@@ -99,15 +101,15 @@ function getBMICategory(bmi) {
     }
 }
 
-function displayPatients() {
+function displayPatients(collection) {
     patientList.textContent = "";
 
-    if (patients.length === 0) {
+    if (collection.length === 0) {
         patientList.textContent = "No patient records yet.";
     }
 
-    for (let i = 0; i < patients.length; i++) {
-        const patient = patients[i];
+    for (let i = 0; i < collection.length; i++) {
+        const patient = collection[i];
         const paragraph = document.createElement("p");
 
         const age = calculateAge(patient.dateOfBirth);
@@ -124,6 +126,34 @@ function displayPatients() {
 
         patientList.appendChild(paragraph);
     }
+}
+
+function searchPatients() {
+    const searchTerm = searchInput.value.trim();
+    const matchingPatients = [];
+
+    if (searchTerm === "") {
+        patientList.textContent = "Please enter a patient ID or name.";
+        return;
+    }
+
+    for (let i = 0; i < patients.length; i++) {
+        const patient = patients[i];
+
+        if (patient.patientId === searchTerm ||
+            patient.firstName === searchTerm ||
+            patient.lastName === searchTerm) {
+
+            matchingPatients.push(patient);
+        }
+    }
+
+    if (matchingPatients.length === 0) {
+        patientList.textContent = "No matching patient records found.";
+        return;
+    }
+
+    displayPatients(matchingPatients);
 }
 
 function hasValidNameCharacters(name) {
@@ -341,7 +371,7 @@ function addPatient() {
     nextPatientNumber++;
 
     savePatients();
-    displayPatients();
+    displayPatients(patients);
 }
 
 addPatientButton.addEventListener("click", function() {
@@ -349,7 +379,11 @@ addPatientButton.addEventListener("click", function() {
 });
 
 displayPatientsButton.addEventListener("click", function() {
-    displayPatients();
+    displayPatients(patients);
+});
+
+searchPatientButton.addEventListener("click", function() {
+    searchPatients();
 });
 
 loadPatients();
