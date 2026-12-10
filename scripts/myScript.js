@@ -2,6 +2,7 @@ const patient1 = {
     patientId: "P001",
     firstName: "Isla",
     lastName: "Duncan",
+    dateOfBirth: "1995-05-12",
     height: 165,
     weight: 65
 };
@@ -10,6 +11,7 @@ const patient2 = {
     patientId: "P002",
     firstName: "Erin",
     lastName: "Jones",
+    dateOfBirth: "2000-08-20",
     height: 172,
     weight: 70
 };
@@ -21,11 +23,28 @@ console.log(patients.length);
 
 const firstNameInput = document.getElementById("firstName");
 const lastNameInput = document.getElementById("lastName");
+const dateOfBirthInput = document.getElementById("dateOfBirth");
 const heightInput = document.getElementById("height");
 const weightInput = document.getElementById("weight");
 const addPatientButton = document.getElementById("addPatientButton");
 const displayPatientsButton = document.getElementById("displayPatientsButton");
 const patientList = document.getElementById("patientList");
+
+function calculateAge(dateOfBirth) {
+    const today = new Date();
+    const birthDate = new Date(dateOfBirth + "T00:00:00");
+
+    let age = today.getFullYear() - birthDate.getFullYear();
+
+    if (today.getMonth() < birthDate.getMonth()) {
+        age--;
+    } else if (today.getMonth() === birthDate.getMonth() &&
+        today.getDate() < birthDate.getDate()) {
+        age--;
+    }
+
+    return age;
+}
 
 function calculateBMI(height, weight) {
     const heightInMetres = height / 100;
@@ -56,10 +75,11 @@ function displayPatients() {
         const patient = patients[i];
         const paragraph = document.createElement("p");
 
+        const age = calculateAge(patient.dateOfBirth);
         const bmi = calculateBMI(patient.height, patient.weight);
         const bmiCategory = getBMICategory(bmi);
 
-        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
+        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
 
         patientList.appendChild(paragraph);
     }
@@ -88,6 +108,7 @@ function hasValidNameCharacters(name) {
 function addPatient() {
     const firstName = firstNameInput.value.trim();
     const lastName = lastNameInput.value.trim();
+    const dateOfBirth = dateOfBirthInput.value;
     const heightText = heightInput.value.trim();
     const height = Number(heightText);
     const weightText = weightInput.value.trim();
@@ -121,8 +142,21 @@ function addPatient() {
         return;
     }
 
+    if (dateOfBirth === "") {
+        alert("Please enter a valid date of birth.");
+        return;
+    }
+
     if (!hasValidNameCharacters(lastName)) {
         alert("Check the last name. Use A-Z letters, spaces, hyphens or apostrophes.");
+        return;
+    }
+
+    const age = calculateAge(dateOfBirth);
+    const validAge = age >= 0 && age <= 120;
+
+    if (!validAge) {
+        alert("Patient age must be between 0 and 120 years.");
         return;
     }
 
@@ -144,6 +178,7 @@ function addPatient() {
         patientId: `P${nextPatientNumber}`,
         firstName: firstName,
         lastName: lastName,
+        dateOfBirth: dateOfBirth,
         height: height,
         weight: weight
     };
