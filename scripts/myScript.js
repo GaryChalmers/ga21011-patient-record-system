@@ -5,6 +5,7 @@ const patient1 = {
     dateOfBirth: "1995-05-12",
     sex: "Female",
     mobile: "07700900001",
+    email: "isla.duncan@example.com",
     height: 165,
     weight: 65
 };
@@ -16,6 +17,7 @@ const patient2 = {
     dateOfBirth: "2000-08-20",
     sex: "Female",
     mobile: "07700900002",
+    email: "erin.jones@example.com",
     height: 172,
     weight: 70
 };
@@ -30,6 +32,7 @@ const lastNameInput = document.getElementById("lastName");
 const dateOfBirthInput = document.getElementById("dateOfBirth");
 const sexInput = document.getElementById("sex");
 const mobileInput = document.getElementById("mobile");
+const emailInput = document.getElementById("email");
 const heightInput = document.getElementById("height");
 const weightInput = document.getElementById("weight");
 const addPatientButton = document.getElementById("addPatientButton");
@@ -85,7 +88,7 @@ function displayPatients() {
         const bmi = calculateBMI(patient.height, patient.weight);
         const bmiCategory = getBMICategory(bmi);
 
-        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, sex: ${patient.sex}, mobile: ${patient.mobile}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
+        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, sex: ${patient.sex}, mobile: ${patient.mobile}, email: ${patient.email}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
 
         patientList.appendChild(paragraph);
     }
@@ -131,12 +134,83 @@ function isValidMobile(mobile) {
     return true;
 }
 
+function isValidEmail(email) {
+    let atCount = 0;
+    let atPosition = -1;
+    let dotPosition = -1;
+
+    for (let i = 0; i < email.length; i++) {
+        const character = email[i];
+
+        const isUppercase = character >= "A" && character <= "Z";
+        const isLowercase = character >= "a" && character <= "z";
+        const isDigit = character >= "0" && character <= "9";
+
+        if (character === "@") {
+            atCount++;
+            atPosition = i;
+        } else if (character === ".") {
+            dotPosition = i;
+
+            if (email[i - 1] === ".") {
+                return false;
+            }
+        } else if (!isUppercase && !isLowercase && !isDigit &&
+            character !== "-" && character !== "_" &&
+            character !== "+") {
+            return false;
+        }
+    }
+
+    if (atCount !== 1) {
+        return false;
+    }
+
+    if (atPosition <= 0) {
+        return false;
+    }
+
+    if (dotPosition <= atPosition + 1) {
+        return false;
+    }
+
+    if (dotPosition === email.length - 1) {
+        return false;
+    }
+
+    if (email[0] === "." ||
+        email[atPosition - 1] === "." ||
+        email[atPosition + 1] === ".") {
+        return false;
+    }
+
+    for (let i = atPosition + 1; i < email.length; i++) {
+        const character = email[i];
+
+        if (character === "_" || character === "+") {
+            return false;
+        }
+
+        if (character === "-") {
+            if (i === atPosition + 1 ||
+                i === email.length - 1 ||
+                email[i - 1] === "." ||
+                email[i + 1] === ".") {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
 function addPatient() {
     const firstName = firstNameInput.value.trim();
     const lastName = lastNameInput.value.trim();
     const dateOfBirth = dateOfBirthInput.value;
     const sex = sexInput.value;
     const mobile = mobileInput.value.trim();
+    const email = emailInput.value.trim();
     const heightText = heightInput.value.trim();
     const height = Number(heightText);
     const weightText = weightInput.value.trim();
@@ -198,6 +272,11 @@ function addPatient() {
         return;
     }
 
+    if (!isValidEmail(email)) {
+        alert("Please enter a valid email address.");
+        return;
+    }
+
     const validHeight = heightText !== "" && height >= 30 && height <= 200;
 
     if (!validHeight) {
@@ -219,6 +298,7 @@ function addPatient() {
         dateOfBirth: dateOfBirth,
         sex: sex,
         mobile: mobile,
+        email: email,
         height: height,
         weight: weight
     };
