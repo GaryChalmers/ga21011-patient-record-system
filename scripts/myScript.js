@@ -27,6 +27,24 @@ const addPatientButton = document.getElementById("addPatientButton");
 const displayPatientsButton = document.getElementById("displayPatientsButton");
 const patientList = document.getElementById("patientList");
 
+function calculateBMI(height, weight) {
+    const heightInMetres = height / 100;
+    const bmi = weight / (heightInMetres * heightInMetres);
+    return bmi;
+}
+
+function getBMICategory(bmi) {
+    if (bmi < 18.5) {
+        return "Underweight";
+    } else if (bmi < 25) {
+        return "Normal";
+    } else if (bmi < 30) {
+        return "Overweight";
+    } else {
+        return "Obese";
+    }
+}
+
 function displayPatients() {
     patientList.textContent = "";
 
@@ -38,7 +56,11 @@ function displayPatients() {
         const patient = patients[i];
         const paragraph = document.createElement("p");
 
-        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, height: ${patient.height} cm, weight: ${patient.weight} kg`;
+        const bmi = calculateBMI(patient.height, patient.weight);
+        const bmiCategory = getBMICategory(bmi);
+
+        paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}`;
+
         patientList.appendChild(paragraph);
     }
 }
