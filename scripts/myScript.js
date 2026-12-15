@@ -46,6 +46,10 @@ const cancelEditButton = document.getElementById("cancelEditButton");
 const formHeading = document.getElementById("formHeading");
 const patientMessage = document.getElementById("patientMessage");
 const patientStatistics = document.getElementById("patientStatistics");
+const filterSexInput = document.getElementById("filterSex");
+const filterBMIInput = document.getElementById("filterBMI");
+const filterPatientsButton = document.getElementById("filterPatientsButton");
+const clearFiltersButton = document.getElementById("clearFiltersButton");
 
 function savePatients() {
     localStorage.setItem("patientRecords", JSON.stringify(patients));
@@ -146,6 +150,9 @@ function searchPatients() {
     const searchTerm = searchInput.value.trim();
     const matchingPatients = [];
 
+    filterSexInput.value = "";
+    filterBMIInput.value = "";
+
     if (searchTerm === "") {
         patientList.textContent = "Please enter a patient ID or name.";
         return;
@@ -167,6 +174,50 @@ function searchPatients() {
     }
 
     displayPatients(matchingPatients);
+}
+
+function filterPatients() {
+    const selectedSex = filterSexInput.value;
+    const selectedBMI = filterBMIInput.value;
+    const matchingPatients = [];
+
+    searchInput.value = "";
+
+    for (let i = 0; i < patients.length; i++) {
+        const patient = patients[i];
+        const bmi = calculateBMI(patient.height, patient.weight);
+        const bmiCategory = getBMICategory(bmi);
+
+        let matchesSex = true;
+        let matchesBMI = true;
+
+        if (selectedSex !== "" && patient.sex !== selectedSex) {
+            matchesSex = false;
+        }
+
+        if (selectedBMI !== "" && bmiCategory !== selectedBMI) {
+            matchesBMI = false;
+        }
+
+        if (matchesSex && matchesBMI) {
+            matchingPatients.push(patient);
+        }
+    }
+
+    if (matchingPatients.length === 0) {
+        patientList.textContent = "No patients match the selected filters.";
+        return;
+    }
+
+    displayPatients(matchingPatients);
+}
+
+function clearPatientFilters() {
+    filterSexInput.value = "";
+    filterBMIInput.value = "";
+    searchInput.value = "";
+
+    displayPatients(patients);
 }
 
 function editPatient(patientId) {
@@ -229,7 +280,7 @@ function deletePatient(patientId) {
 
     savePatients();
     displayStatistics();
-    displayPatients(patients);
+    clearPatientFilters();
 
     patientMessage.textContent = `Patient ${patientId} successfully deleted.`;
 }
@@ -490,7 +541,7 @@ function savePatient() {
     savePatients();
     displayStatistics();
     resetPatientForm();
-    displayPatients(patients);
+    clearPatientFilters();
 }
 
 function getAverageBMI(sex) {
@@ -569,7 +620,7 @@ addPatientButton.addEventListener("click", function() {
 });
 
 displayPatientsButton.addEventListener("click", function() {
-    displayPatients(patients);
+    clearPatientFilters();
 });
 
 searchPatientButton.addEventListener("click", function() {
@@ -579,6 +630,14 @@ searchPatientButton.addEventListener("click", function() {
 cancelEditButton.addEventListener("click", function() {
     resetPatientForm();
     patientMessage.textContent = "Editing cancelled. No changes saved.";
+});
+
+filterPatientsButton.addEventListener("click", function() {
+    filterPatients();
+});
+
+clearFiltersButton.addEventListener("click", function() {
+    clearPatientFilters();
 });
 
 loadPatients();
