@@ -96,6 +96,23 @@
     <button id="filterPatientsButton">Filter patients</button>
     <button id="clearFiltersButton">Clear filters</button>
 
+    <h2>Sort patient records</h2>
+
+    <p>
+        <label for="sortPatients">Sort by</label>
+        <select id="sortPatients">
+            <option value="">Default order</option>
+            <option value="surnameAscending">Surname A-Z</option>
+            <option value="surnameDescending">Surname Z-A</option>
+            <option value="ageAscending">Age youngest first</option>
+            <option value="ageDescending">Age oldest first</option>
+            <option value="bmiAscending">BMI lowest first</option>
+            <option value="bmiDescending">BMI highest first</option>
+        </select>
+    </p>
+
+    <button id="sortPatientsButton">Sort patients</button>
+
     <div id="patientList"></div>
 
     <h2>Patient Statistics</h2>

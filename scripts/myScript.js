@@ -50,6 +50,8 @@ const filterSexInput = document.getElementById("filterSex");
 const filterBMIInput = document.getElementById("filterBMI");
 const filterPatientsButton = document.getElementById("filterPatientsButton");
 const clearFiltersButton = document.getElementById("clearFiltersButton");
+const sortInput = document.getElementById("sortPatients");
+const sortPatientsButton = document.getElementById("sortPatientsButton");
 
 function savePatients() {
     localStorage.setItem("patientRecords", JSON.stringify(patients));
@@ -106,12 +108,14 @@ function getBMICategory(bmi) {
 function displayPatients(collection) {
     patientList.textContent = "";
 
-    if (collection.length === 0) {
+    const sortedPatients = sortPatientCollection(collection);
+
+    if (sortedPatients.length === 0) {
         patientList.textContent = "No patient records yet.";
     }
 
-    for (let i = 0; i < collection.length; i++) {
-        const patient = collection[i];
+    for (let i = 0; i < sortedPatients.length; i++) {
+        const patient = sortedPatients[i];
         const paragraph = document.createElement("p");
 
         const age = calculateAge(patient.dateOfBirth);
@@ -218,6 +222,82 @@ function clearPatientFilters() {
     searchInput.value = "";
 
     displayPatients(patients);
+}
+
+function getSurnameSortValue(surname) {
+    const uppercaseLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const lowercaseLetters = "abcdefghijklmnopqrstuvwxyz";
+    let sortValue = "";
+
+    for (let i = 0; i < surname.length; i++) {
+        let character = surname[i];
+
+        for (let j = 0; j < uppercaseLetters.length; j++) {
+            if (character === uppercaseLetters[j]) {
+                character = lowercaseLetters[j];
+                break;
+            }
+        }
+
+        sortValue += character;
+    }
+
+    return sortValue;
+}
+
+function getPatientSortValue(patient, sortOption) {
+    if (sortOption === "surnameAscending" ||
+        sortOption === "surnameDescending") {
+        return getSurnameSortValue(patient.lastName);
+    } else if (sortOption === "ageAscending" ||
+        sortOption === "ageDescending") {
+        return calculateAge(patient.dateOfBirth);
+    } else {
+        return calculateBMI(patient.height, patient.weight);
+    }
+}
+
+function sortPatientCollection(collection) {
+    const sortedPatients = [];
+    const sortOption = sortInput.value;
+
+    for (let i = 0; i < collection.length; i++) {
+        sortedPatients.push(collection[i]);
+    }
+
+    if (sortOption === "") {
+        return sortedPatients;
+    }
+
+    const ascending = sortOption === "surnameAscending" ||
+        sortOption === "ageAscending" ||
+        sortOption === "bmiAscending";
+
+    for (let i = 0; i < sortedPatients.length - 1; i++) {
+        for (let j = 0; j < sortedPatients.length - 1 - i; j++) {
+            const firstPatient = sortedPatients[j];
+            const secondPatient = sortedPatients[j + 1];
+
+            const firstValue = getPatientSortValue(firstPatient, sortOption);
+            const secondValue = getPatientSortValue(secondPatient, sortOption);
+
+            if ((ascending && firstValue > secondValue) ||
+                (!ascending && firstValue < secondValue)) {
+                sortedPatients[j] = secondPatient;
+                sortedPatients[j + 1] = firstPatient;
+            }
+        }
+    }
+
+    return sortedPatients;
+}
+
+function sortPatients() {
+    if (searchInput.value.trim() !== "") {
+        searchPatients();
+    } else {
+        filterPatients();
+    }
 }
 
 function editPatient(patientId) {
@@ -638,6 +718,10 @@ filterPatientsButton.addEventListener("click", function() {
 
 clearFiltersButton.addEventListener("click", function() {
     clearPatientFilters();
+});
+
+sortPatientsButton.addEventListener("click", function() {
+    sortPatients();
 });
 
 loadPatients();
