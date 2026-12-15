@@ -136,7 +136,16 @@ function displayPatients(collection) {
             editPatient(patient.patientId);
         });
 
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "Delete patient";
+
+        deleteButton.addEventListener("click", function() {
+            deletePatient(patient.patientId);
+        });
+
         paragraph.appendChild(editButton);
+        paragraph.appendChild(deleteButton);
         patientList.appendChild(paragraph);
     }
 }
@@ -194,6 +203,46 @@ function editPatient(patientId) {
             return;
         }
     }
+}
+
+function deletePatient(patientId) {
+    const remainingPatients = [];
+    let patientFound = false;
+
+    for (let i = 0; i < patients.length; i++) {
+        const patient = patients[i];
+
+        if (patient.patientId === patientId) {
+            const confirmed = confirm(
+                `Are you sure you want to delete patient ${patient.patientId}: ${patient.firstName} ${patient.lastName}? This cannot be undone.`
+            );
+
+            if (!confirmed) {
+                patientMessage.textContent = "Deletion cancelled. No changes made.";
+                return;
+            }
+
+            patientFound = true;
+        } else {
+            remainingPatients.push(patient);
+        }
+    }
+
+    if (!patientFound) {
+        patientMessage.textContent = "Patient record not found.";
+        return;
+    }
+
+    patients = remainingPatients;
+
+    if (editingPatientId === patientId) {
+        resetPatientForm();
+    }
+
+    savePatients();
+    displayPatients(patients);
+
+    patientMessage.textContent = `Patient ${patientId} successfully deleted.`;
 }
 
 function resetPatientForm() {
