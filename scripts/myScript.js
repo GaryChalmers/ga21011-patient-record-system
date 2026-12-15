@@ -45,17 +45,11 @@ const patientList = document.getElementById("patientList");
 const cancelEditButton = document.getElementById("cancelEditButton");
 const formHeading = document.getElementById("formHeading");
 const patientMessage = document.getElementById("patientMessage");
+const patientStatistics = document.getElementById("patientStatistics");
 
 function savePatients() {
-    localStorage.setItem(
-        "patientRecords",
-        JSON.stringify(patients)
-    );
-
-    localStorage.setItem(
-        "nextPatientNumber",
-        JSON.stringify(nextPatientNumber)
-    );
+    localStorage.setItem("patientRecords", JSON.stringify(patients));
+    localStorage.setItem("nextPatientNumber", JSON.stringify(nextPatientNumber));
 }
 
 function loadPatients() {
@@ -74,7 +68,6 @@ function loadPatients() {
 function calculateAge(dateOfBirth) {
     const today = new Date();
     const birthDate = new Date(dateOfBirth + "T00:00:00");
-
     let age = today.getFullYear() - birthDate.getFullYear();
 
     if (today.getMonth() < birthDate.getMonth()) {
@@ -90,6 +83,7 @@ function calculateAge(dateOfBirth) {
 function calculateBMI(height, weight) {
     const heightInMetres = height / 100;
     const bmi = weight / (heightInMetres * heightInMetres);
+
     return bmi;
 }
 
@@ -129,7 +123,6 @@ function displayPatients(collection) {
         paragraph.textContent = `${patient.patientId}: ${patient.firstName} ${patient.lastName}, date of birth: ${patient.dateOfBirth}, age: ${age}, sex: ${patient.sex}, mobile: ${patient.mobile}, email: ${patient.email}, height: ${patient.height} cm, weight: ${patient.weight} kg, BMI: ${bmi}, category: ${bmiCategory}, health information: ${healthInformation}`;
 
         const editButton = document.createElement("button");
-
         editButton.textContent = "Edit patient";
 
         editButton.addEventListener("click", function() {
@@ -137,7 +130,6 @@ function displayPatients(collection) {
         });
 
         const deleteButton = document.createElement("button");
-
         deleteButton.textContent = "Delete patient";
 
         deleteButton.addEventListener("click", function() {
@@ -165,7 +157,6 @@ function searchPatients() {
         if (patient.patientId === searchTerm ||
             patient.firstName === searchTerm ||
             patient.lastName === searchTerm) {
-
             matchingPatients.push(patient);
         }
     }
@@ -184,7 +175,6 @@ function editPatient(patientId) {
 
         if (patient.patientId === patientId) {
             editingPatientId = patient.patientId;
-
             firstNameInput.value = patient.firstName;
             lastNameInput.value = patient.lastName;
             dateOfBirthInput.value = patient.dateOfBirth;
@@ -213,9 +203,7 @@ function deletePatient(patientId) {
         const patient = patients[i];
 
         if (patient.patientId === patientId) {
-            const confirmed = confirm(
-                `Are you sure you want to delete patient ${patient.patientId}: ${patient.firstName} ${patient.lastName}? This cannot be undone.`
-            );
+            const confirmed = confirm(`Are you sure you want to delete patient ${patient.patientId}: ${patient.firstName} ${patient.lastName}? This cannot be undone.`);
 
             if (!confirmed) {
                 patientMessage.textContent = "Deletion cancelled. No changes made.";
@@ -240,6 +228,7 @@ function deletePatient(patientId) {
     }
 
     savePatients();
+    displayStatistics();
     displayPatients(patients);
 
     patientMessage.textContent = `Patient ${patientId} successfully deleted.`;
@@ -310,7 +299,6 @@ function isValidEmail(email) {
 
     for (let i = 0; i < email.length; i++) {
         const character = email[i];
-
         const isUppercase = character >= "A" && character <= "Z";
         const isLowercase = character >= "a" && character <= "z";
         const isDigit = character >= "0" && character <= "9";
@@ -325,8 +313,7 @@ function isValidEmail(email) {
                 return false;
             }
         } else if (!isUppercase && !isLowercase && !isDigit &&
-            character !== "-" && character !== "_" &&
-            character !== "+") {
+            character !== "-" && character !== "_" && character !== "+") {
             return false;
         }
     }
@@ -347,8 +334,7 @@ function isValidEmail(email) {
         return false;
     }
 
-    if (email[0] === "." ||
-        email[atPosition - 1] === "." ||
+    if (email[0] === "." || email[atPosition - 1] === "." ||
         email[atPosition + 1] === ".") {
         return false;
     }
@@ -361,10 +347,8 @@ function isValidEmail(email) {
         }
 
         if (character === "-") {
-            if (i === atPosition + 1 ||
-                i === email.length - 1 ||
-                email[i - 1] === "." ||
-                email[i + 1] === ".") {
+            if (i === atPosition + 1 || i === email.length - 1 ||
+                email[i - 1] === "." || email[i + 1] === ".") {
                 return false;
             }
         }
@@ -414,13 +398,13 @@ function savePatient() {
         return;
     }
 
-    if (dateOfBirth === "") {
-        alert("Please enter a valid date of birth.");
+    if (!hasValidNameCharacters(lastName)) {
+        alert("Check the last name. Use A-Z letters, spaces, hyphens or apostrophes.");
         return;
     }
 
-    if (!hasValidNameCharacters(lastName)) {
-        alert("Check the last name. Use A-Z letters, spaces, hyphens or apostrophes.");
+    if (dateOfBirth === "") {
+        alert("Please enter a valid date of birth.");
         return;
     }
 
@@ -483,7 +467,6 @@ function savePatient() {
     if (editingPatientId === "") {
         patients.push(patientRecord);
         nextPatientNumber++;
-
         patientMessage.textContent = `Patient ${patientId} successfully added.`;
     } else {
         let patientFound = false;
@@ -505,8 +488,80 @@ function savePatient() {
     }
 
     savePatients();
+    displayStatistics();
     resetPatientForm();
     displayPatients(patients);
+}
+
+function getAverageBMI(sex) {
+    let sum = 0;
+    let count = 0;
+
+    for (let i = 0; i < patients.length; i++) {
+        const patient = patients[i];
+
+        if (patient.sex === sex) {
+            sum += calculateBMI(patient.height, patient.weight);
+            count++;
+        }
+    }
+
+    if (count === 0) {
+        return "N/A";
+    }
+
+    return sum / count;
+}
+
+function countBMICategory(category) {
+    let count = 0;
+
+    for (let i = 0; i < patients.length; i++) {
+        const patient = patients[i];
+        const bmi = calculateBMI(patient.height, patient.weight);
+
+        if (getBMICategory(bmi) === category) {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+function countFemalesAged50OrAbove() {
+    let count = 0;
+
+    for (let i = 0; i < patients.length; i++) {
+        const patient = patients[i];
+        const age = calculateAge(patient.dateOfBirth);
+
+        if (patient.sex === "Female" && age >= 50) {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+function displayStatistics() {
+    patientStatistics.textContent = "";
+
+    const statistics = [
+        `Total patients: ${patients.length}`,
+        `Average male BMI: ${getAverageBMI("Male")}`,
+        `Average female BMI: ${getAverageBMI("Female")}`,
+        `Underweight: ${countBMICategory("Underweight")}`,
+        `Normal: ${countBMICategory("Normal")}`,
+        `Overweight: ${countBMICategory("Overweight")}`,
+        `Obese: ${countBMICategory("Obese")}`,
+        `Female patients aged 50 or above: ${countFemalesAged50OrAbove()}`
+    ];
+
+    for (let i = 0; i < statistics.length; i++) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = statistics[i];
+        patientStatistics.appendChild(paragraph);
+    }
 }
 
 addPatientButton.addEventListener("click", function() {
@@ -527,5 +582,5 @@ cancelEditButton.addEventListener("click", function() {
 });
 
 loadPatients();
-
+displayStatistics();
 console.log(patients.length);
