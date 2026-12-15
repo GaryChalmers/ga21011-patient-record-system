@@ -1,122 +1,165 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <title></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Patient Record System</h1>
+    <header class="page-header">
+        <div class="container">
+            <h1>
+                <img src="logo.png" alt="GA21011 Patient Record System" class="logo">
+            </h1>
+        </div>
+    </header>
 
-    <h2 id="formHeading">Add patient</h2>
+    <main class="container">
 
-    <p>
-        <label for="firstName">First name</label>
-        <input id="firstName" type="text">
-    </p>
+        <section class="panel">
+            <h2>Patient Statistics</h2>
+            <div id="patientStatistics"></div>
+        </section>
 
-    <p>
-        <label for="lastName">Last name</label>
-        <input id="lastName" type="text">
-    </p>
+        <div class="dashboard">
 
-    <p>
-        <label for="dateOfBirth">Date of birth</label>
-        <input id="dateOfBirth" type="date">
-    </p>
+            <section class="panel form-panel">
+                <h2 id="formHeading">Add patient</h2>
 
-    <p>
-        <label for="sex">Sex</label>
-        <select id="sex">
-            <option value="">Please select</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-        </select>
-    </p>
+                <div class="form-fields">
 
-    <p>
-        <label for="mobile">Mobile number</label>
-        <input id="mobile" type="text">
-    </p>
+                    <p>
+                        <label for="firstName">First name</label>
+                        <input id="firstName" type="text">
+                    </p>
 
-    <p>
-        <label for="email">Email address</label>
-        <input id="email" type="text">
-    </p>
+                    <p>
+                        <label for="lastName">Last name</label>
+                        <input id="lastName" type="text">
+                    </p>
 
-    <p>
-        <label for="height">Height (cm)</label>
-        <input id="height" type="text">
-    </p>
+                    <p>
+                        <label for="dateOfBirth">Date of birth</label>
+                        <input id="dateOfBirth" type="date">
+                    </p>
 
-    <p>
-        <label for="weight">Weight (kg)</label>
-        <input id="weight" type="text">
-    </p>
+                    <p>
+                        <label for="sex">Sex</label>
+                        <select id="sex">
+                            <option value="">Please select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </p>
 
-    <p>
-        <label for="healthInformation">Health information (optional)</label>
-        <textarea id="healthInformation"></textarea>
-    </p>
+                    <p>
+                        <label for="mobile">Mobile number</label>
+                        <input id="mobile" type="text">
+                    </p>
 
-    <button id="addPatientButton">Add patient</button>
-    <button id="cancelEditButton" disabled>Cancel editing</button>
+                    <p>
+                        <label for="email">Email address</label>
+                        <input id="email" type="text">
+                    </p>
 
-    <p id="patientMessage"></p>
+                    <p>
+                        <label for="height">Height (cm)</label>
+                        <input id="height" type="text">
+                    </p>
 
-    <h2>Search patient records</h2>
+                    <p>
+                        <label for="weight">Weight (kg)</label>
+                        <input id="weight" type="text">
+                    </p>
 
-    <p>
-        <label for="searchInput">Patient ID, first name or surname</label>
-        <input id="searchInput" type="text">
-    </p>
+                    <p class="full-width">
+                        <label for="healthInformation">Health information (optional)</label>
+                        <textarea id="healthInformation"></textarea>
+                    </p>
 
-    <button id="searchPatientButton">Search patients</button>
-    <button id="displayPatientsButton">Display patients</button>
+                </div>
 
-    <h2>Filter patient records</h2>
+                <div class="button-row">
+                    <button id="addPatientButton">Add patient</button>
+                    <button id="cancelEditButton" disabled>Cancel editing</button>
+                </div>
 
-    <p>
-        <label for="filterSex">Filter by sex</label>
-        <select id="filterSex">
-            <option value="">All</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-        </select>
-    </p>
+                <p id="patientMessage"></p>
 
-    <p>
-        <label for="filterBMI">Filter by BMI category</label>
-        <select id="filterBMI">
-            <option value="">All</option>
-            <option value="Underweight">Underweight</option>
-            <option value="Normal">Normal</option>
-            <option value="Overweight">Overweight</option>
-            <option value="Obese">Obese</option>
-        </select>
-    </p>
+            </section>
 
-    <button id="filterPatientsButton">Filter patients</button>
-    <button id="clearFiltersButton">Clear filters</button>
+            <section class="panel controls-panel">
 
-    <h2>Sort patient records</h2>
+                <h2>Search patient records</h2>
 
-    <p>
-        <label for="sortPatients">Sort by</label>
-        <select id="sortPatients">
-            <option value="">Default order</option>
-            <option value="surnameAscending">Surname A-Z</option>
-            <option value="surnameDescending">Surname Z-A</option>
-            <option value="ageAscending">Age youngest first</option>
-            <option value="ageDescending">Age oldest first</option>
-            <option value="bmiAscending">BMI lowest first</option>
-            <option value="bmiDescending">BMI highest first</option>
-        </select>
-    </p>
+                <p>
+                    <label for="searchInput">Patient ID, first name or surname</label>
+                    <input id="searchInput" type="text">
+                </p>
 
-    <button id="sortPatientsButton">Sort patients</button>
+                <div class="button-row">
+                    <button id="searchPatientButton">Search patients</button>
+                    <button id="displayPatientsButton">Display patients</button>
+                </div>
 
-    <div id="patientList"></div>
+                <h2>Filter patient records</h2>
 
-    <h2>Patient Statistics</h2>
-    <div id="patientStatistics"></div>
+                <p>
+                    <label for="filterSex">Filter by sex</label>
+                    <select id="filterSex">
+                        <option value="">All</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </p>
+
+                <p>
+                    <label for="filterBMI">Filter by BMI category</label>
+                    <select id="filterBMI">
+                        <option value="">All</option>
+                        <option value="Underweight">Underweight</option>
+                        <option value="Normal">Normal</option>
+                        <option value="Overweight">Overweight</option>
+                        <option value="Obese">Obese</option>
+                    </select>
+                </p>
+
+                <div class="button-row">
+                    <button id="filterPatientsButton">Filter patients</button>
+                    <button id="clearFiltersButton">Clear filters</button>
+                </div>
+
+                <h2>Sort patient records</h2>
+
+                <p>
+                    <label for="sortPatients">Sort by</label>
+                    <select id="sortPatients">
+                        <option value="">Default order</option>
+                        <option value="surnameAscending">Surname A-Z</option>
+                        <option value="surnameDescending">Surname Z-A</option>
+                        <option value="ageAscending">Age youngest first</option>
+                        <option value="ageDescending">Age oldest first</option>
+                        <option value="bmiAscending">BMI lowest first</option>
+                        <option value="bmiDescending">BMI highest first</option>
+                    </select>
+                </p>
+
+                <div class="button-row">
+                    <button id="sortPatientsButton">Sort patients</button>
+                </div>
+
+            </section>
+
+        </div>
+
+        <section class="panel">
+            <h2>Patient records</h2>
+            <div id="patientList">
+                Select Display patients to view the stored patient records.
+            </div>
+        </section>
+
+    </main>
 
     <script src="scripts/myScript.js"></script>
 </body>
